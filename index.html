@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>$FRK Target Price Buying Calculator</title>
+  <style>
+    :root {
+      --bg-body: #0d1117;
+      --bg-card: #161b22;
+      --bg-panel: #0d1117;
+      --bg-input: #1c2128;
+      --border-subtle: #30363d;
+      --accent-green: #00e676;
+      --accent-blue: #38bdf8;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 24px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Top Logo */
+    .logo-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .logo-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d1117 0%, #1c2430 100%);
+      border: 2px solid var(--accent-green);
+      box-shadow:
+        0 0 18px rgba(0, 230, 118, 0.38),
+        inset 0 0 12px rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      font-size: 16px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #00e676, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .header-title h1 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .header-title p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .live-pill {
+      background: rgba(0, 230, 118, 0.12);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+      color: var(--accent-green);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Pool Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Target Input Section */
+    .section-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .input-control {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0 14px;
+    }
+
+    .input-control:focus-within {
+      border-color: var(--accent-green);
+    }
+
+    .prefix {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-right: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 21px;
+      font-weight: 700;
+      padding: 11px 0;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .unit-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background-color: #21262d;
+      border: 1px solid var(--border-subtle);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .quick-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin: 12px 0 8px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .quick-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .quick-btn.active {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #0d1117;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.3);
+    }
+
+    /* Output Hero */
+    .output-box {
+      background: linear-gradient(180deg, rgba(0, 230, 118, 0.09) 0%, rgba(13, 17, 23, 0.96) 100%);
+      border: 1px solid rgba(0, 230, 118, 0.32);
+      border-radius: 12px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    .hero-metric {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .hero-metric .label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .hero-metric .amount {
+      display: block;
+      font-size: 29px;
+      font-weight: 800;
+      color: var(--accent-green);
+      margin-top: 4px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-metric .sub-note {
+      display: block;
+      font-size: 12px;
+      color: var(--accent-blue);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .breakdown-row .k {
+      color: var(--text-secondary);
+    }
+
+    .breakdown-row .v {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .v-green {
+      color: var(--accent-green) !important;
+    }
+
+    .warning-msg {
+      color: #ff5252;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Quick Roadmap Table */
+    .roadmap-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .roadmap-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th:last-child, td:last-child {
+      text-align: right;
+    }
+
+    td {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Collapsible Pool Reserves */
+    details {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    summary {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "▼";
+      font-size: 10px;
+    }
+
+    details[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .pool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pool-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .pool-field input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Top Logo -->
+    <div class="logo-wrapper">
+      <div class="logo-circle">
+        <img
+          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiAa7elLYksl1lSrBNHAZfrePS7lFymsygxldmCte-_HfT9FLVtQY93CrU-ej5LrYMOwQSBPo2zLSoNl1EjD13juJDPyo6EAzTWTXYKPSntwthrpPO2t4RsuD5pfxvCsyHmuUFaQfYGoRlS4Qu8AT96X9uOEfNwqJZYS1nyIzdIGtfkVOabiPUMRAhO5p4/s1600/flogo.PNG"
+          alt="$FRK Logo"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';"
+        />
+        <span class="logo-fallback" id="logoFallback" style="display: none;">$FRK</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <h1>$FRK Target Price Calculator</h1>
+        <p>Kitne Dollar Ki Buying Chahiye? • PancakeSwap V2</p>
+      </div>
+      <div class="live-pill" id="livePricePill">$0.1120 / FRK</div>
+    </header>
+
+    <!-- Live Pool Stats -->
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Liquidity</div>
+        <div class="stat-value" id="statLiquidity">$157.6K</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Pooled FRK</div>
+        <div class="stat-value" id="statPooledFrk">703,245</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Pooled USDT</div>
+        <div class="stat-value" id="statPooledUsdt">$78,796</div>
+      </div>
+    </section>
+
+    <!-- Target Price Input -->
+    <section class="section-box">
+      <div class="input-meta">
+        <label for="targetPriceInput">Target $FRK Price Daalein ($)</label>
+        <span style="color: #38bdf8;">Includes 0.25% DEX Fee</span>
+      </div>
+      <div class="input-control">
+        <span class="prefix">$</span>
+        <input
+          type="number"
+          id="targetPriceInput"
+          value="1"
+          min="0"
+          step="any"
+          inputmode="decimal"
+        />
+        <span class="unit-tag">TARGET PRICE</span>
+      </div>
+
+      <div class="quick-label">Quick Target Select:</div>
+      <div class="quick-grid" id="quickButtons">
+        <button type="button" class="quick-btn" data-target="0.25">$0.25</button>
+        <button type="button" class="quick-btn" data-target="0.50">$0.50</button>
+        <button type="button" class="quick-btn active" data-target="1">$1.00</button>
+        <button type="button" class="quick-btn" data-target="2">$2.00</button>
+        <button type="button" class="quick-btn" data-target="5">$5.00</button>
+        <button type="button" class="quick-btn" data-target="10">$10.00</button>
+        <button type="button" class="quick-btn" data-target="25">$25.00</button>
+        <button type="button" class="quick-btn" data-target="50">$50.00</button>
+      </div>
+      <div class="warning-msg" id="warningMsg">Target price current price ($0.1120) se zyada hona chahiye!</div>
+    </section>
+
+    <!-- Required Buying Output -->
+    <section class="output-box">
+      <div class="hero-metric">
+        <span class="label">TOTAL BUYING VOLUME REQUIRED</span>
+        <strong class="amount" id="requiredBuyingDisplay">$157,183 USDT</strong>
+        <span class="sub-note" id="multiplierDisplay">8.93x Pump from Current Price</span>
+      </div>
+
+      <div class="breakdown-row">
+        <span class="k">Net Pool Inflow (After 0.25% Fee)</span>
+        <span class="v" id="netInflowDisplay">$156,790 USDT</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="k">FRK Absorbed (Bought from Pool)</span>
+        <span class="v v-green" id="frkBoughtDisplay">467,959 FRK</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="k">Remaining FRK in Pool</span>
+        <span class="v" id="frkRemainingDisplay">235,286 FRK</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="k">New Total Pool Liquidity</span>
+        <span class="v v-green" id="newLiquidityDisplay">$471.2K</span>
+      </div>
+    </section>
+
+    <!-- Quick Target Roadmap -->
+    <section class="roadmap-box">
+      <div class="roadmap-title">Quick Target Buying Roadmap</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Target Price</th>
+            <th>Pump</th>
+            <th>FRK Bought</th>
+            <th>Buying Needed</th>
+          </tr>
+        </thead>
+        <tbody id="roadmapBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Collapsible Pool Reserves Editor -->
+    <details>
+      <summary>Edit Pool Reserves (Live DEX Screener Values)</summary>
+      <div class="pool-grid">
+        <div class="pool-field">
+          <label for="pooledFrkInput">Pooled FRK</label>
+          <input type="number" id="pooledFrkInput" value="703245" min="1" step="any" />
+        </div>
+        <div class="pool-field">
+          <label for="pooledUsdtInput">Pooled USDT</label>
+          <input type="number" id="pooledUsdtInput" value="78796" min="1" step="any" />
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    const targetPriceInput = document.getElementById('targetPriceInput');
+    const pooledFrkInput = document.getElementById('pooledFrkInput');
+    const pooledUsdtInput = document.getElementById('pooledUsdtInput');
+    const quickButtons = document.querySelectorAll('.quick-btn');
+    const warningMsg = document.getElementById('warningMsg');
+
+    function formatUsd(val, decimals = 0) {
+      return '$' + val.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatCompact(val) {
+      if (val >= 1_000_000) return '$' + (val / 1_000_000).toFixed(2) + 'M';
+      if (val >= 1_000) return '$' + (val / 1_000).toFixed(1) + 'K';
+      return formatUsd(val, 0);
+    }
+
+    function computeTargetMetrics(x, y, targetPrice) {
+      const k = x * y;
+      const newY = Math.sqrt(k * targetPrice);
+      const newX = Math.sqrt(k / targetPrice);
+      const netUsdtNeeded = newY - y;
+      const grossUsdtNeeded = netUsdtNeeded / 0.9975;
+      const frkBought = x - newX;
+      return {
+        grossUsdtNeeded,
+        netUsdtNeeded,
+        frkBought,
+        remainingFrk: newX,
+        newY
+      };
+    }
+
+    function updateCalculator() {
+      const x = parseFloat(pooledFrkInput.value) || 0;
+      const y = parseFloat(pooledUsdtInput.value) || 0;
+      const targetPrice = parseFloat(targetPriceInput.value) || 0;
+
+      if (x <= 0 || y <= 0) return;
+
+      const currentPrice = y / x;
+      document.getElementById('livePricePill').textContent = `$${currentPrice.toFixed(4)} / FRK`;
+      document.getElementById('statLiquidity').textContent = formatCompact(y * 2);
+      document.getElementById('statPooledFrk').textContent = Math.round(x).toLocaleString('en-US');
+      document.getElementById('statPooledUsdt').textContent = formatUsd(y, 0);
+
+      const milestones = [0.25, 0.50, 1.00, 2.00, 5.00, 10.00];
+      const tbody = document.getElementById('roadmapBody');
+      tbody.innerHTML = '';
+
+      milestones.forEach((mPrice) => {
+        if (mPrice > currentPrice) {
+          const res = computeTargetMetrics(x, y, mPrice);
+          const mult = (mPrice / currentPrice).toFixed(1) + 'x';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="color: #38bdf8;">$${mPrice.toFixed(2)}</td>
+            <td>${mult}</td>
+            <td>${Math.round(res.frkBought).toLocaleString('en-US')}</td>
+            <td style="color: #00e676;">${formatUsd(res.grossUsdtNeeded, 0)}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      if (targetPrice <= currentPrice) {
+        warningMsg.textContent = `Target price current price ($${currentPrice.toFixed(4)}) se zyada hona chahiye!`;
+        warningMsg.style.display = 'block';
+        document.getElementById('requiredBuyingDisplay').textContent = '$0 USDT';
+        document.getElementById('multiplierDisplay').textContent = '0.00x';
+        document.getElementById('netInflowDisplay').textContent = '$0 USDT';
+        document.getElementById('frkBoughtDisplay').textContent = '0 FRK';
+        document.getElementById('frkRemainingDisplay').textContent = `${Math.round(x).toLocaleString('en-US')} FRK`;
+        document.getElementById('newLiquidityDisplay').textContent = formatCompact(y * 2);
+        return;
+      }
+
+      warningMsg.style.display = 'none';
+
+      const result = computeTargetMetrics(x, y, targetPrice);
+      const multiplier = targetPrice / currentPrice;
+
+      document.getElementById('requiredBuyingDisplay').textContent = `${formatUsd(result.grossUsdtNeeded, 0)} USDT`;
+      document.getElementById('multiplierDisplay').textContent = `${multiplier.toFixed(2)}x Pump from Current Price ($${currentPrice.toFixed(4)})`;
+      document.getElementById('netInflowDisplay').textContent = `${formatUsd(result.netUsdtNeeded, 0)} USDT`;
+      document.getElementById('frkBoughtDisplay').textContent = `${Math.round(result.frkBought).toLocaleString('en-US')} FRK`;
+      document.getElementById('frkRemainingDisplay').textContent = `${Math.round(result.remainingFrk).toLocaleString('en-US')} FRK`;
+      document.getElementById('newLiquidityDisplay').textContent = formatCompact(result.newY * 2);
+    }
+
+    quickButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        targetPriceInput.value = btn.getAttribute('data-target');
+        quickButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateCalculator();
+      });
+    });
+
+    targetPriceInput.addEventListener('input', () => {
+      const val = parseFloat(targetPriceInput.value);
+      quickButtons.forEach((btn) => {
+        btn.classList.toggle('active', parseFloat(btn.getAttribute('data-target')) === val);
+      });
+      updateCalculator();
+    });
+
+    pooledFrkInput.addEventListener('input', updateCalculator);
+    pooledUsdtInput.addEventListener('input', updateCalculator);
+
+    updateCalculator();
+  </script>
+</body>
+</html>
